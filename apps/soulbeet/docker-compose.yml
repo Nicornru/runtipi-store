@@ -15,7 +15,7 @@ services:
       - SONIC=true
       - DATABASE_URL=sqlite:/data/soulbeet.db
       - DOWNLOAD_PATH=/downloads
-      - NAVIDROME_URL=http://<server-ip>:4533
+      - NAVIDROME_URL=http://${INTERNAL_IP}:4533
       - BEETS_CONFIG=/data/beets_config.yaml
       - PUBLIC_URL=${APP_PROTOCOL}://${APP_DOMAIN}
     x-runtipi:
