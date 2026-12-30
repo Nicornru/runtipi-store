@@ -9,7 +9,7 @@
   "description": "Small Caddy reverse proxy that publishes an already-running Home Assistant behind a Runtipi-managed HTTPS URL (https://<subdomain>.<localDomain>). No Home Assistant data or containers are managed here: the app only terminates nothing itself - Traefik terminates TLS and this container forwards plain HTTP to the given Home Assistant address. X-Forwarded-For / X-Forwarded-Proto / X-Forwarded-Host are stripped so Home Assistant accepts the requests without its own trusted_proxies configuration.",
   "short_desc": "HTTPS reverse proxy in front of an existing Home Assistant instance",
   "version": "1.0.0",
-  "tipi_version": 2,
+  "tipi_version": 3,
   "categories": [
     "utilities",
     "network"
@@ -23,8 +23,7 @@
       "label": "Home Assistant address",
       "hint": "Plain HTTP address of the Home Assistant instance, e.g. http://homeassistant.local:8123",
       "type": "url",
-      "required": true,
-      "default": "http://homeassistant.local:8123"
+      "required": true
     }
   ],
   "supported_architectures": [
@@ -33,7 +32,7 @@
   ],
   "min_tipi_version": "4.13.0",
   "created_at": 1798637935166,
-  "updated_at": 1798638040593,
+  "updated_at": 1798638259469,
   "force_pull": false,
   "https": false,
   "no_gui": false
