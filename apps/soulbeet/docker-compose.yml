@@ -17,20 +17,7 @@ services:
       - DOWNLOAD_PATH=/downloads
       - NAVIDROME_URL=http://<server-ip>:4533
       - BEETS_CONFIG=/data/beets_config.yaml
-      - PUBLIC_URL=https://beets.example.com
+      - PUBLIC_URL=${APP_PROTOCOL}://${APP_DOMAIN}
     x-runtipi:
       internal_port: 9765
       is_main: true
-    labels:
-      traefik.enable: "true"
-      traefik.docker.network: runtipi_tipi_main_network
-      traefik.http.routers.soulbeet-secure.entrypoints: websecure
-      traefik.http.routers.soulbeet-secure.rule: Host(`beets.example.com`)
-      traefik.http.routers.soulbeet-secure.service: soulbeet-beets
-      traefik.http.routers.soulbeet-secure.tls.certresolver: myresolver
-      traefik.http.routers.soulbeet-insecure.entrypoints: web
-      traefik.http.routers.soulbeet-insecure.rule: Host(`beets.example.com`)
-      traefik.http.routers.soulbeet-insecure.service: soulbeet-beets
-      traefik.http.routers.soulbeet-insecure.middlewares: soulbeet-redirect
-      traefik.http.middlewares.soulbeet-redirect.redirectscheme.scheme: https
-      traefik.http.services.soulbeet-beets.loadbalancer.server.port: "9765"
