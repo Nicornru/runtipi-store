@@ -9,7 +9,7 @@
   "description": "All-in-one self-hosted music studio for Navidrome: search, download, tag, discover, and play across Web, Desktop, Android & Android Auto (plus MCP). Includes built-in Sonic audio analysis (style, mood, tempo, key, energy) in the Full image.",
   "short_desc": "Your music studio for Navidrome: download, tag, endless mixes & Sonic audio analysis.",
   "version": "1.0.1",
-  "tipi_version": 72,
+  "tipi_version": 73,
   "categories": [
     "media",
     "music"
@@ -17,14 +17,22 @@
   "author": "terry90",
   "source": "https://github.com/terry90/soulbeet",
   "website": "https://github.com/terry90/soulbeet",
-  "form_fields": [],
+  "form_fields": [
+    {
+      "env_variable": "NAVIDROME_HOST",
+      "label": "Navidrome host",
+      "hint": "Host where Navidrome listens (default: Runtipi internal IP). Set this if Navidrome runs on a different host/port mapping.",
+      "type": "text",
+      "required": false
+    }
+  ],
   "supported_architectures": [
     "amd64",
     "arm64"
   ],
   "min_tipi_version": "4.6.5",
   "created_at": 1774526442784,
-  "updated_at": 1798636100000,
+  "updated_at": 1798636200000,
   "force_pull": false,
   "https": false,
   "no_gui": false
