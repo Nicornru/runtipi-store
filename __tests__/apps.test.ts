@@ -39,7 +39,7 @@ const dynamicComposeSchemaYaml = type({
   networks: type({ "[string]": "unknown" }).optional(),
   "x-runtipi": type({
     schema_version: "1|2",
-    migrations: "never?".describe("Define app migrations in migrations/*.yml files"),
+    migrations: type("never").configure({ message: "Define app migrations in migrations/*.yml files" }).optional(),
     overrides: type({
       architecture: '"arm64"|"amd64"',
       services: type({ "[string]": serviceObject.partial().and({ image: "string" }) }),
