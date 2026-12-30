@@ -59,7 +59,7 @@ describe("each app should have a valid docker-compose.yml", async () => {
       const parsed = dynamicComposeSchemaYaml(yaml.load((await getFile(app, "docker-compose.yml")) || ""));
 
       if (parsed instanceof type.errors) {
-        console.error(`Error parsing docker-compose.yml for app ${app}:`, fromError(parsed).toString());
+        console.error(`Error parsing docker-compose.yml for app ${app}:`, (parsed as any).summary ?? fromError(parsed).toString());
       }
 
       expect(parsed instanceof type.errors).toBe(false);
