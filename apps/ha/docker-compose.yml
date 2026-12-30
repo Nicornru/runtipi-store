@@ -1,0 +1,14 @@
+x-runtipi:
+  schema_version: 2
+services:
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command:
+      - sh
+      - -c
+      - |
+        printf '%s\n' ':80 {' '    reverse_proxy ${HA_URL} {' '        header_up -X-Forwarded-For' '        header_up -X-Forwarded-Proto' '        header_up -X-Forwarded-Host' '    }' '}' > /etc/caddy/Caddyfile && exec caddy run --config /etc/caddy/Caddyfile
+    x-runtipi:
+      internal_port: 80
+      is_main: true
