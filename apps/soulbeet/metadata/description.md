@@ -13,7 +13,7 @@ Soulbeet sits on top of Navidrome and beets. Find missing tracks from your sourc
 ## This install
 
 - Image: `docccccc/soulbeet:v1.0.1-full` (Sonic audio analysis enabled)
-- Library: Navidrome at `http://<server-ip>:4533`; music mounted at `/music`, downloads at `/downloads`
-- Accessible at `https://beets.example.com` (port 9765)
+- Library: Navidrome (see app settings); music mounted at `/music`, downloads at `/downloads`
+- Expose the app via Runtipi settings (App settings → Expose) to publish it on your own domain
 
 Upstream: https://github.com/terry90/soulbeet (MIT). Sonic models by MTG-UPF Essentia (CC-BY-NC-SA 4.0).
