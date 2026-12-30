@@ -1,10 +1,54 @@
 import { expect, test, describe } from "bun:test";
-import { appInfoSchema, dynamicComposeSchemaYaml } from "@runtipi/common/schemas";
+import { appInfoSchema } from "@runtipi/common/schemas";
 import { fromError } from "zod-validation-error";
 import fs from "node:fs";
 import path from "node:path";
 import * as yaml from "js-yaml";
 import { type } from "arktype";
+
+// Server-side YAML dynamic compose schema (Runtipi v4.13.0,
+// packages/common/src/schemas/compose-yaml.ts in runtipi/runtipi).
+// The published @runtipi/common@1.1.3 still ships the older shape
+// (x-runtipi.overrides required, no schema_version), so validate
+// against the schema the server actually enforces at install time.
+const xRuntipiService = type({
+  is_main: "boolean?",
+  internal_port: "number|string?",
+  add_to_main_network: "boolean?",
+});
+
+const serviceObject = type({
+  image: "string",
+  networks: type({
+    "[string]": "unknown",
+  })
+    .or("string[]")
+    .optional(),
+  ports: "unknown[]?",
+  labels: type({
+    "[string]": "string|number|boolean",
+  })
+    .or("string[]")
+    .optional(),
+  "x-runtipi": xRuntipiService.optional(),
+  "[string]": "unknown",
+});
+
+const dynamicComposeSchemaYaml = type({
+  services: type({ "[string]": serviceObject }),
+  networks: type({ "[string]": "unknown" }).optional(),
+  "x-runtipi": type({
+    schema_version: "1|2",
+    migrations: "never?".describe("Define app migrations in migrations/*.yml files"),
+    overrides: type({
+      architecture: '"arm64"|"amd64"',
+      services: type({ "[string]": serviceObject.partial().and({ image: "string" }) }),
+    })
+      .array()
+      .optional(),
+  }).optional(),
+  "[string]": "unknown",
+});
 
 const getApps = async () => {
   const appsDir = path.join(process.cwd(), "apps");
