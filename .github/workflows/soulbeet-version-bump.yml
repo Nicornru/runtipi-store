@@ -1,0 +1,112 @@
+name: soulbeet-version-bump
+
+on:
+  schedule:
+    - cron: "17 6 * * 1,4"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: soulbeet-version-bump
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout store repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Discover latest stable Soulbeet release
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          LATEST="$(gh release list -R terry90/soulbeet --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName')"
+          if [ -z "$LATEST" ] || [ "$LATEST" = "null" ]; then
+            echo "No stable Soulbeet release found" >&2
+            exit 1
+          fi
+          echo "tag=$LATEST" >> "$GITHUB_OUTPUT"
+          echo "Latest stable Soulbeet: $LATEST"
+
+      - name: Check Docker Hub image exists
+        env:
+          TAG: ${{ steps.latest.outputs.tag }}
+        run: |
+          set -euo pipefail
+          IMAGE_TAG="${TAG}-full"
+          # docccccc mirrors terry90 releases 1:1; verify the full image exists before bumping.
+          CODE="$(curl -s -o /dev/null -w '%{http_code}' "https://hub.docker.com/v2/repositories/docccccc/soulbeet/tags/${IMAGE_TAG}/")"
+          if [ "$CODE" != "200" ]; then
+            echo "Image docccccc/soulbeet:${IMAGE_TAG} not found on Docker Hub (HTTP $CODE); skipping bump" >&2
+            exit 0
+          fi
+          echo "Image exists: docccccc/soulbeet:${IMAGE_TAG}"
+
+      - name: Bump store files if upstream is newer
+        env:
+          TAG: ${{ steps.latest.outputs.tag }}
+        run: |
+          set -euo pipefail
+          CONFIG="apps/soulbeet/config.json"
+          COMPOSE="apps/soulbeet/docker-compose.yml"
+          python3 - "$TAG" "$CONFIG" "$COMPOSE" <<'PY'
+          import json, re, sys, time
+          from pathlib import Path
+
+          tag = sys.argv[1].lstrip("v")
+          config_path = Path(sys.argv[2])
+          compose_path = Path(sys.argv[3])
+
+          cfg = json.loads(config_path.read_text(encoding="utf-8"))
+          current_version = str(cfg.get("version", "")).lstrip("v")
+          current_tipi = int(cfg.get("tipi_version", 1))
+
+          def key(v):
+              parts = []
+              for p in v.split("-")[0].split("."):
+                  parts.append(int(p) if p.isdigit() else 0)
+              return tuple(parts)
+
+          if key(tag) <= key(current_version):
+              print(f"Up to date: store={current_version} upstream={tag}")
+              sys.exit(0)
+
+          cfg["version"] = tag
+          cfg["tipi_version"] = current_tipi + 1
+          cfg["updated_at"] = int(time.time() * 1000)
+          config_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+
+          compose = compose_path.read_text(encoding="utf-8")
+          new_compose, n = re.subn(
+              r"(image:\s*[^\s]*soulbeet:)[^\s]+",
+              rf"\g<1>v{tag}-full",
+              compose,
+              count=1,
+          )
+          if n == 0:
+              raise SystemExit("Soulbeet image line not found in docker-compose.yml")
+          compose_path.write_text(new_compose, encoding="utf-8")
+          print(f"Bumped {current_version} -> {tag} (tipi_version {current_tipi} -> {current_tipi + 1})")
+          PY
+
+      - name: Commit version bump
+        env:
+          TAG: ${{ steps.latest.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/soulbeet/config.json apps/soulbeet/docker-compose.yml
+          git commit -m "Bump Soulbeet to ${TAG}"
+          git push
