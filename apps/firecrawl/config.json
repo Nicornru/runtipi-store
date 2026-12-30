@@ -1,0 +1,112 @@
+{
+  "$schema": "https://schemas.runtipi.io/v2/app-info.json",
+  "id": "firecrawl",
+  "name": "Firecrawl",
+  "available": true,
+  "port": 3022,
+  "exposable": true,
+  "dynamic_config": true,
+  "description": "Self-hosted Firecrawl API for scraping, crawling and extracting web pages as clean markdown/JSON. Bundles the API + workers, Playwright browser service, Redis, RabbitMQ and NuQ PostgreSQL (FoundationDB not used). No DB authentication by default (USE_DB_AUTHENTICATION=false): treat the API as unauthenticated on your trusted LAN only.",
+  "short_desc": "Scrape, crawl & extract web pages to markdown/JSON via a local API.",
+  "version": "2.11.0",
+  "tipi_version": 1,
+  "categories": ["development", "utilities"],
+  "author": "Firecrawl contributors",
+  "source": "https://github.com/firecrawl/firecrawl",
+  "website": "https://www.firecrawl.dev/",
+  "form_fields": [
+    {
+      "type": "random",
+      "label": "PostgreSQL password (NuQ queue)",
+      "hint": "Generated automatically; used by the bundled NuQ PostgreSQL and the API.",
+      "env_variable": "FIRECRAWL_POSTGRES_PASSWORD",
+      "min": 32,
+      "max": 32
+    },
+    {
+      "type": "random",
+      "label": "Bull admin key (optional queue UI)",
+      "hint": "Generated automatically. Enables /admin/ops/* routes with Authorization: Bearer <key>. Keep it secret.",
+      "env_variable": "FIRECRAWL_BULL_AUTH_KEY",
+      "min": 32,
+      "max": 32
+    },
+    {
+      "type": "password",
+      "label": "OpenAI API key (optional, for AI extract)",
+      "hint": "Leave empty to run without AI features (scrape/crawl/map/search still work).",
+      "required": false,
+      "env_variable": "FIRECRAWL_OPENAI_API_KEY",
+      "max": 256
+    },
+    {
+      "type": "text",
+      "label": "OpenAI-compatible base URL (optional)",
+      "hint": "e.g. https://openrouter.ai/api/v1 — only used with an API key above.",
+      "required": false,
+      "env_variable": "FIRECRAWL_OPENAI_BASE_URL",
+      "max": 512
+    },
+    {
+      "type": "text",
+      "label": "Model name (optional)",
+      "hint": "e.g. gpt-4o-mini. Leave empty for the upstream default.",
+      "required": false,
+      "env_variable": "FIRECRAWL_MODEL_NAME",
+      "max": 256
+    },
+    {
+      "type": "text",
+      "label": "Ollama base URL (optional)",
+      "hint": "e.g. http://<server-ip>:11434 — alternative to OpenAI for AI extract. Leave empty to disable.",
+      "required": false,
+      "env_variable": "FIRECRAWL_OLLAMA_BASE_URL",
+      "max": 512
+    },
+    {
+      "type": "text",
+      "label": "SearXNG endpoint (optional, for /search)",
+      "hint": "e.g. http://<server-ip>:8127 — your SearXNG instance. Leave empty to disable search.",
+      "required": false,
+      "env_variable": "FIRECRAWL_SEARXNG_ENDPOINT",
+      "max": 512
+    },
+    {
+      "type": "text",
+      "label": "Outbound proxy server (optional)",
+      "hint": "e.g. http://proxy:8080. Scraping goes through it when set. Leave empty to scrape directly.",
+      "required": false,
+      "env_variable": "FIRECRAWL_PROXY_SERVER",
+      "max": 512
+    },
+    {
+      "type": "text",
+      "label": "Proxy username (optional)",
+      "required": false,
+      "env_variable": "FIRECRAWL_PROXY_USERNAME",
+      "max": 256
+    },
+    {
+      "type": "password",
+      "label": "Proxy password (optional)",
+      "required": false,
+      "env_variable": "FIRECRAWL_PROXY_PASSWORD",
+      "max": 256
+    },
+    {
+      "type": "text",
+      "label": "Self-hosted webhook URL (optional)",
+      "hint": "Receives crawl/scrape completion callbacks. Leave empty to disable.",
+      "required": false,
+      "env_variable": "FIRECRAWL_SELF_HOSTED_WEBHOOK_URL",
+      "max": 512
+    }
+  ],
+  "supported_architectures": ["amd64", "arm64"],
+  "min_tipi_version": "4.5.0",
+  "created_at": 1798634940000,
+  "updated_at": 1798634940000,
+  "force_pull": false,
+  "https": false,
+  "no_gui": false
+}
