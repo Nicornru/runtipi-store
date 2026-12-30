@@ -1,0 +1,36 @@
+x-runtipi:
+  schema_version: 2
+services:
+  soulbeet:
+    image: docker.io/docccccc/soulbeet:v1.0.1-full
+    restart: unless-stopped
+    ports:
+      - ${APP_PORT}:9765/tcp
+      - ${APP_PORT}:9765/udp
+    volumes:
+      - ${APP_DATA_DIR}:/data
+      - ${DOWNLOADS_HOST_PATH}:/downloads
+      - ${MUSIC_HOST_PATH}:/music
+    environment:
+      - SONIC=true
+      - DATABASE_URL=sqlite:/data/soulbeet.db
+      - DOWNLOAD_PATH=/downloads
+      - NAVIDROME_URL=http://<server-ip>:4533
+      - BEETS_CONFIG=/data/beets_config.yaml
+      - PUBLIC_URL=https://beets.example.com
+    x-runtipi:
+      internal_port: 9765
+      is_main: true
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: runtipi_tipi_main_network
+      traefik.http.routers.soulbeet-secure.entrypoints: websecure
+      traefik.http.routers.soulbeet-secure.rule: Host(`beets.example.com`)
+      traefik.http.routers.soulbeet-secure.service: soulbeet-beets
+      traefik.http.routers.soulbeet-secure.tls.certresolver: myresolver
+      traefik.http.routers.soulbeet-insecure.entrypoints: web
+      traefik.http.routers.soulbeet-insecure.rule: Host(`beets.example.com`)
+      traefik.http.routers.soulbeet-insecure.service: soulbeet-beets
+      traefik.http.routers.soulbeet-insecure.middlewares: soulbeet-redirect
+      traefik.http.middlewares.soulbeet-redirect.redirectscheme.scheme: https
+      traefik.http.services.soulbeet-beets.loadbalancer.server.port: "9765"
